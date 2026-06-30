@@ -71,7 +71,7 @@ export default function JobDetailsPage() {
                   {applicants.map(app => (
                     <tr key={app.seekerId} className="hover:bg-white/5 transition-colors">
                       <td className="p-5">
-                        <p className="font-bold text-gray-200">{app.profile.name}</p>
+                        <p className="font-bold text-gray-200">{app.profile.fullName}</p>
                         <p className="text-sm text-gray-500 mt-1">{app.profile.experienceYears}y exp • {app.profile.degree}</p>
                       </td>
                       <td className="p-5">
@@ -174,7 +174,7 @@ export default function JobDetailsPage() {
             <div className="flex justify-between items-start mb-8 relative z-10">
               <div>
                 <h2 className="text-2xl font-bold text-gray-100">Score Breakdown</h2>
-                <p className="text-indigo-300 text-sm mt-1">{showScoreModal.profile.name}</p>
+                <p className="text-indigo-300 text-sm mt-1">{showScoreModal.profile.fullName}</p>
               </div>
               <div className="bg-indigo-500/10 border border-indigo-500/20 text-indigo-300 w-14 h-14 rounded-2xl flex items-center justify-center font-bold text-xl shadow-[0_0_15px_rgba(99,102,241,0.2)]">
                 {showScoreModal.aiScore}

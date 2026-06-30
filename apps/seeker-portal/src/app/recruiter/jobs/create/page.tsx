@@ -141,7 +141,7 @@ export default function CreateJobPage() {
           </div>
           
           <div className="grid grid-cols-1 md:grid-cols-2 gap-6 relative z-10">
-            {(Object.keys(job.scoring!) as Array<keyof typeof job.scoring>).map(key => (
+            {(Object.keys(job.scoring!) as Array<keyof NonNullable<typeof job.scoring>>).map(key => (
               <div key={key}>
                 <label className="block text-sm font-medium text-gray-300 mb-2 capitalize">
                   {key.replace("Weight", "")} Weight (%)

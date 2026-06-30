@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useDatabase } from "@/context/DatabaseContext";
-import { PlusCircle } from "lucide-react";
+import { PlusCircle, Briefcase } from "lucide-react";
 
 export default function JobsPage() {
   const { jobs, applications } = useDatabase();
