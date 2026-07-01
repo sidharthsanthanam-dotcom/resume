@@ -10,6 +10,7 @@ import {
   ClipboardList,
   LogOut,
   Sparkles,
+  X,
 } from "lucide-react";
 
 const navItems = [
@@ -19,7 +20,12 @@ const navItems = [
   { href: "/applications", label: "My Applications", icon: ClipboardList },
 ];
 
-export default function Sidebar() {
+interface SidebarProps {
+  isOpen?: boolean;
+  onClose?: () => void;
+}
+
+export default function Sidebar({ isOpen, onClose }: SidebarProps) {
   const pathname = usePathname();
   const { profile, isProfileComplete, logout } = useDatabase();
 
@@ -33,21 +39,43 @@ export default function Sidebar() {
     : "JS";
 
   return (
-    <aside className="sidebar-glass flex flex-col h-screen sticky top-0 transition-all duration-300 ease-in-out z-50 w-[260px]">
-      {/* Header */}
-      <div className="flex items-center gap-3 px-4 pt-6 pb-4 border-b border-white/5">
-        <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-indigo-500 to-purple-600 flex items-center justify-center text-white font-bold text-sm shrink-0 shadow-lg shadow-indigo-500/25">
-          {initials}
+    <>
+      {/* Mobile overlay */}
+      {isOpen && (
+        <div 
+          className="fixed inset-0 bg-black/60 backdrop-blur-sm z-40 md:hidden"
+          onClick={onClose}
+        />
+      )}
+
+      <aside 
+        className={`sidebar-glass flex flex-col h-screen fixed md:sticky top-0 z-50 w-[260px] transform transition-transform duration-300 ease-in-out
+          ${isOpen ? "translate-x-0" : "-translate-x-full md:translate-x-0"}
+        `}
+      >
+        {/* Header */}
+        <div className="flex items-center justify-between px-4 pt-6 pb-4 border-b border-white/5">
+          <div className="flex items-center gap-3 overflow-hidden">
+            <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-indigo-500 to-purple-600 flex items-center justify-center text-white font-bold text-sm shrink-0 shadow-lg shadow-indigo-500/25">
+              {initials}
+            </div>
+            <div className="overflow-hidden">
+              <p className="text-sm font-semibold text-white truncate">
+                {profile.fullName || "Job Seeker"}
+              </p>
+              <p className="text-xs text-slate-400 truncate">
+                {profile.email || "Update your profile"}
+              </p>
+            </div>
+          </div>
+          {/* Mobile close button */}
+          <button 
+            onClick={onClose}
+            className="md:hidden p-1.5 text-slate-400 hover:text-white rounded-lg hover:bg-white/5 transition-colors shrink-0"
+          >
+            <X className="w-5 h-5" />
+          </button>
         </div>
-        <div className="overflow-hidden">
-          <p className="text-sm font-semibold text-white truncate">
-            {profile.fullName || "Job Seeker"}
-          </p>
-          <p className="text-xs text-slate-400 truncate">
-            {profile.email || "Update your profile"}
-          </p>
-        </div>
-      </div>
 
       {/* Brand */}
       <div className="px-4 py-4">
@@ -115,13 +143,17 @@ export default function Sidebar() {
           <Link
             href="/login"
             className="flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium text-indigo-400 hover:text-white hover:bg-indigo-500/10 transition-all duration-200 w-full"
+            onClick={onClose}
           >
             <LogOut className="w-5 h-5 shrink-0 rotate-180" />
             <span>Login to Saved</span>
           </Link>
         )}
         <button
-          onClick={logout}
+          onClick={() => {
+            logout();
+            onClose?.();
+          }}
           className="flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium text-slate-400 hover:text-red-400 hover:bg-red-500/10 transition-all duration-200 w-full"
         >
           <LogOut className="w-5 h-5 shrink-0" />
@@ -129,5 +161,6 @@ export default function Sidebar() {
         </button>
       </div>
     </aside>
+    </>
   );
 }

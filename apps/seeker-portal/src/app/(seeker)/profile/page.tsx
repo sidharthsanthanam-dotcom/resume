@@ -22,6 +22,8 @@ import {
   Trash2,
 } from "lucide-react";
 import { useState, useRef } from "react";
+import Autocomplete from "@/components/Autocomplete";
+import { DEGREES, BRANCHES, COLLEGES, SKILLS, CERTIFICATE_ISSUERS, CERTIFICATE_NAMES } from "@/lib/datasets";
 
 // ---- Reusable form input ----
 function FormInput({
@@ -99,16 +101,6 @@ export default function ProfilePage() {
   const handleSave = () => {
     setSaved(true);
     setTimeout(() => setSaved(false), 2500);
-  };
-
-  // ---- Skills helpers ----
-  const addSkill = () => {
-    const trimmed = skillInput.trim();
-    if (trimmed && !profile.skills.includes(trimmed)) {
-      updateProfile({ skills: [...profile.skills, trimmed] });
-    }
-    setSkillInput("");
-    skillInputRef.current?.focus();
   };
 
   const removeSkill = (skill: string) => {
@@ -293,26 +285,59 @@ export default function ProfilePage() {
             onChange={(v) => updateProfile({ cgpa: v })}
             placeholder="8.5 / 85%"
           />
-          <FormInput
-            label="Degree"
-            icon={GraduationCap}
-            value={profile.degree}
-            onChange={(v) => updateProfile({ degree: v })}
-            placeholder="B.Tech, BCA, MCA, etc."
-          />
-          <FormInput
-            label="Branch / Specialization"
-            icon={GraduationCap}
-            value={profile.branch}
-            onChange={(v) => updateProfile({ branch: v })}
-            placeholder="Computer Science"
-          />
-          <FormInput
+          <div>
+            <label className="flex items-center gap-2 text-sm font-medium text-slate-300 mb-2">
+              <GraduationCap className="w-4 h-4 text-slate-500" />
+              Degree <span className="text-red-400 text-xs">*</span>
+            </label>
+            <select
+              value={profile.degree}
+              onChange={(e) => updateProfile({ degree: e.target.value })}
+              className={`w-full bg-white/[0.04] border rounded-lg px-4 py-2.5 text-sm text-white input-glow transition-all appearance-none ${
+                !profile.degree ? "border-red-500/30" : "border-white/10"
+              }`}
+            >
+              <option value="" className="bg-slate-800">Select Degree</option>
+              {DEGREES.map((deg) => (
+                <option key={deg} value={deg} className="bg-slate-800">{deg}</option>
+              ))}
+            </select>
+            {!profile.degree && (
+              <p className="text-red-400/80 text-xs mt-1 flex items-center gap-1">
+                <AlertCircle className="w-3 h-3" /> Required
+              </p>
+            )}
+          </div>
+          <div>
+            <label className="flex items-center gap-2 text-sm font-medium text-slate-300 mb-2">
+              <GraduationCap className="w-4 h-4 text-slate-500" />
+              Branch / Specialization <span className="text-red-400 text-xs">*</span>
+            </label>
+            <select
+              value={profile.branch}
+              onChange={(e) => updateProfile({ branch: e.target.value })}
+              className={`w-full bg-white/[0.04] border rounded-lg px-4 py-2.5 text-sm text-white input-glow transition-all appearance-none ${
+                !profile.branch ? "border-red-500/30" : "border-white/10"
+              }`}
+            >
+              <option value="" className="bg-slate-800">Select Branch</option>
+              {BRANCHES.map((branch) => (
+                <option key={branch} value={branch} className="bg-slate-800">{branch}</option>
+              ))}
+            </select>
+            {!profile.branch && (
+              <p className="text-red-400/80 text-xs mt-1 flex items-center gap-1">
+                <AlertCircle className="w-3 h-3" /> Required
+              </p>
+            )}
+          </div>
+          <Autocomplete
             label="University"
             icon={GraduationCap}
             value={profile.university}
             onChange={(v) => updateProfile({ university: v })}
-            placeholder="University Name"
+            options={COLLEGES}
+            placeholder="Search your college..."
           />
           <FormInput
             label="Passout Year"
@@ -334,22 +359,20 @@ export default function ProfilePage() {
       {/* Skills */}
       <Section title="Skills" icon={Award}>
         <div>
-          <div className="flex gap-2 mb-4">
-            <input
-              ref={skillInputRef}
-              type="text"
-              value={skillInput}
-              onChange={(e) => setSkillInput(e.target.value)}
-              onKeyDown={(e) => e.key === "Enter" && (e.preventDefault(), addSkill())}
-              placeholder="Type a skill and press Enter"
-              className="flex-1 bg-white/[0.04] border border-white/10 rounded-lg px-4 py-2.5 text-sm text-white placeholder-slate-500 input-glow"
+          <div className="mb-4">
+            <Autocomplete
+              label="Add Skill"
+              icon={Code2}
+              required={false}
+              value=""
+              onChange={(opt) => {
+                if (opt && !profile.skills.includes(opt)) {
+                  updateProfile({ skills: [...profile.skills, opt] });
+                }
+              }}
+              options={SKILLS}
+              placeholder="Search and select a skill..."
             />
-            <button
-              onClick={addSkill}
-              className="px-4 py-2.5 rounded-lg bg-indigo-500/20 text-indigo-300 hover:bg-indigo-500/30 text-sm font-medium transition-all flex items-center gap-1.5"
-            >
-              <Plus className="w-4 h-4" /> Add
-            </button>
           </div>
           {profile.skills.length === 0 && (
             <p className="text-red-400/80 text-xs flex items-center gap-1">
@@ -373,44 +396,38 @@ export default function ProfilePage() {
           {profile.certificates.map((cert, idx) => (
             <div
               key={idx}
-              className="grid grid-cols-1 md:grid-cols-[1fr_1fr_100px_40px] gap-3 items-end bg-white/[0.02] p-4 rounded-xl border border-white/5"
+              className="grid grid-cols-1 md:grid-cols-[1fr_1fr_100px_40px] gap-3 items-start bg-white/[0.02] p-4 rounded-xl border border-white/5"
             >
+              <Autocomplete
+                label="Certificate Name"
+                value={cert.name}
+                onChange={(val) => updateCert(idx, "name", val)}
+                options={CERTIFICATE_NAMES}
+                placeholder="AWS Certified..."
+              />
+              <Autocomplete
+                label="Issuer"
+                value={cert.issuer}
+                onChange={(val) => updateCert(idx, "issuer", val)}
+                options={CERTIFICATE_ISSUERS}
+                placeholder="Amazon..."
+              />
               <div>
-                <label className="text-xs text-slate-400 mb-1 block">Certificate Name *</label>
-                <input
-                  value={cert.name}
-                  onChange={(e) => updateCert(idx, "name", e.target.value)}
-                  placeholder="AWS Certified Developer"
-                  className={`w-full bg-white/[0.04] border rounded-lg px-3 py-2 text-sm text-white placeholder-slate-500 input-glow ${
-                    !cert.name ? "border-red-500/30" : "border-white/10"
-                  }`}
-                />
-              </div>
-              <div>
-                <label className="text-xs text-slate-400 mb-1 block">Issuer *</label>
-                <input
-                  value={cert.issuer}
-                  onChange={(e) => updateCert(idx, "issuer", e.target.value)}
-                  placeholder="Amazon"
-                  className={`w-full bg-white/[0.04] border rounded-lg px-3 py-2 text-sm text-white placeholder-slate-500 input-glow ${
-                    !cert.issuer ? "border-red-500/30" : "border-white/10"
-                  }`}
-                />
-              </div>
-              <div>
-                <label className="text-xs text-slate-400 mb-1 block">Year *</label>
+                <label className="text-xs text-slate-400 mb-1 block h-[22px] flex items-center gap-1">
+                  Year <span className="text-red-400">*</span>
+                </label>
                 <input
                   value={cert.year}
                   onChange={(e) => updateCert(idx, "year", e.target.value)}
                   placeholder="2024"
-                  className={`w-full bg-white/[0.04] border rounded-lg px-3 py-2 text-sm text-white placeholder-slate-500 input-glow ${
+                  className={`w-full bg-white/[0.04] border rounded-lg px-3 py-2.5 text-sm text-white placeholder-slate-500 input-glow ${
                     !cert.year ? "border-red-500/30" : "border-white/10"
                   }`}
                 />
               </div>
               <button
                 onClick={() => removeCert(idx)}
-                className="w-9 h-9 rounded-lg bg-red-500/10 text-red-400 hover:bg-red-500/20 flex items-center justify-center transition-all self-end"
+                className="w-9 h-9 rounded-lg bg-red-500/10 text-red-400 hover:bg-red-500/20 flex items-center justify-center transition-all self-end mb-[2px]"
               >
                 <X className="w-4 h-4" />
               </button>

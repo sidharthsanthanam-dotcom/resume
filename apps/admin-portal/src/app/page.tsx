@@ -65,10 +65,12 @@ const mockSeekers = [
 type Seeker = typeof mockSeekers[0];
 
 function SeekerProfileModal({ seeker, onClose }: { seeker: Seeker; onClose: () => void }) {
+  const [isViewingResume, setIsViewingResume] = useState(false);
+
   return (
     <div className="fixed inset-0 bg-black/70 backdrop-blur-sm z-50 flex items-center justify-center p-4" onClick={onClose}>
       <div
-        className="bg-zinc-900 border border-zinc-800 rounded-2xl shadow-2xl max-w-3xl w-full max-h-[90vh] overflow-y-auto"
+        className={`bg-zinc-900 border border-zinc-800 rounded-2xl shadow-2xl ${isViewingResume ? 'max-w-5xl' : 'max-w-3xl'} w-full max-h-[90vh] overflow-y-auto transition-all duration-300`}
         onClick={(e) => e.stopPropagation()}
       >
         {/* Header */}
@@ -178,20 +180,44 @@ function SeekerProfileModal({ seeker, onClose }: { seeker: Seeker; onClose: () =
 
           {/* Resume */}
           <div>
-            <h3 className="text-xs font-semibold text-zinc-500 uppercase tracking-wider mb-3">Resume</h3>
-            {seeker.hasResume ? (
-              <div className="flex items-center gap-3 bg-indigo-500/10 rounded-lg p-4 border border-indigo-500/20">
-                <div className="w-10 h-10 rounded-lg bg-indigo-500/20 flex items-center justify-center">
-                  <span className="text-indigo-400 text-lg">📄</span>
-                </div>
-                <div className="flex-1">
-                  <p className="text-sm font-medium text-zinc-200">{seeker.resumeFileName}</p>
-                  <p className="text-xs text-zinc-500">PDF Document</p>
-                </div>
-                <button className="px-4 py-2 bg-indigo-600 text-white rounded-lg text-sm font-medium hover:bg-indigo-500 transition shadow-sm">
-                  ⬇ Download
+            <div className="flex items-center justify-between mb-3">
+              <h3 className="text-xs font-semibold text-zinc-500 uppercase tracking-wider">Resume</h3>
+              {seeker.hasResume && isViewingResume && (
+                <button 
+                  onClick={() => setIsViewingResume(false)}
+                  className="text-sm text-indigo-400 hover:text-indigo-300 font-medium"
+                >
+                  Close Viewer
                 </button>
-              </div>
+              )}
+            </div>
+            
+            {seeker.hasResume ? (
+              isViewingResume ? (
+                <div className="border border-zinc-800 rounded-lg overflow-hidden h-[600px] bg-zinc-950">
+                  <iframe 
+                    src={`/dummy-resume.pdf`} 
+                    className="w-full h-full"
+                    title={`${seeker.name}'s Resume`}
+                  />
+                </div>
+              ) : (
+                <div className="flex items-center gap-3 bg-indigo-500/10 rounded-lg p-4 border border-indigo-500/20">
+                  <div className="w-10 h-10 rounded-lg bg-indigo-500/20 flex items-center justify-center">
+                    <span className="text-indigo-400 text-lg">📄</span>
+                  </div>
+                  <div className="flex-1">
+                    <p className="text-sm font-medium text-zinc-200">{seeker.resumeFileName}</p>
+                    <p className="text-xs text-zinc-500">PDF Document</p>
+                  </div>
+                  <button 
+                    onClick={() => setIsViewingResume(true)}
+                    className="px-4 py-2 bg-indigo-600 text-white rounded-lg text-sm font-medium hover:bg-indigo-500 transition shadow-sm"
+                  >
+                    👁 View Resume
+                  </button>
+                </div>
+              )
             ) : (
               <p className="text-zinc-500 text-sm italic">No resume uploaded</p>
             )}
