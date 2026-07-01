@@ -74,13 +74,15 @@ function Section({
   title,
   icon: Icon,
   children,
+  className = "",
 }: {
   title: string;
   icon: React.ElementType;
   children: React.ReactNode;
+  className?: string;
 }) {
   return (
-    <section className="card-glass rounded-2xl p-6 md:p-8 space-y-6">
+    <section className={`card-glass rounded-2xl p-6 md:p-8 space-y-6 ${className}`}>
       <h2 className="text-lg font-bold text-white flex items-center gap-3">
         <div className="w-8 h-8 rounded-lg bg-indigo-500/15 flex items-center justify-center">
           <Icon className="w-4 h-4 text-indigo-400" />
@@ -171,7 +173,7 @@ export default function ProfilePage() {
       </div>
 
       {/* Personal Information */}
-      <Section title="Personal Information" icon={User}>
+      <Section title="Personal Information" icon={User} className="relative z-[70]">
         <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
           <FormInput
             label="Full Name"
@@ -256,7 +258,7 @@ export default function ProfilePage() {
       </Section>
 
       {/* Social Links */}
-      <Section title="Social Links" icon={Globe}>
+      <Section title="Social Links" icon={Globe} className="relative z-[60]">
         <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
           <FormInput
             label="LinkedIn URL"
@@ -276,7 +278,7 @@ export default function ProfilePage() {
       </Section>
 
       {/* Academic Details */}
-      <Section title="Academic Details / Eligibility" icon={GraduationCap}>
+      <Section title="Academic Details / Eligibility" icon={GraduationCap} className="relative z-[50]">
         <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
           <FormInput
             label="CGPA / Percentage"
@@ -357,7 +359,7 @@ export default function ProfilePage() {
       </Section>
 
       {/* Skills */}
-      <Section title="Skills" icon={Award}>
+      <Section title="Skills" icon={Award} className="relative z-[40]">
         <div>
           <div className="mb-4">
             <Autocomplete
@@ -391,12 +393,13 @@ export default function ProfilePage() {
       </Section>
 
       {/* Certificates */}
-      <Section title="Certificates" icon={Award}>
+      <Section title="Certificates" icon={Award} className="relative z-[30]">
         <div className="space-y-4">
           {profile.certificates.map((cert, idx) => (
             <div
               key={idx}
-              className="grid grid-cols-1 md:grid-cols-[1fr_1fr_100px_40px] gap-3 items-start bg-white/[0.02] p-4 rounded-xl border border-white/5"
+              className="grid grid-cols-1 md:grid-cols-[1fr_1fr_100px_40px] gap-3 items-start bg-white/[0.02] p-4 rounded-xl border border-white/5 relative"
+              style={{ zIndex: 100 - idx }}
             >
               <Autocomplete
                 label="Certificate Name"
@@ -448,7 +451,7 @@ export default function ProfilePage() {
       </Section>
 
       {/* Internship / Experience */}
-      <Section title="Internship / Experience" icon={Briefcase}>
+      <Section title="Internship / Experience" icon={Briefcase} className="relative z-[20]">
         <div className="space-y-4">
           {profile.internships.map((intern, idx) => (
             <div
@@ -530,7 +533,7 @@ export default function ProfilePage() {
       </Section>
 
       {/* Resume Upload */}
-      <Section title="Resume (PDF)" icon={FileUp}>
+      <Section title="Resume (PDF)" icon={FileUp} className="relative z-[10]">
         <div>
           {profile.resumeBase64 ? (
             <div className="flex items-center gap-4 bg-white/[0.03] border border-white/10 rounded-xl p-5">
