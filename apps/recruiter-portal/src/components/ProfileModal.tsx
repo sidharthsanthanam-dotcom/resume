@@ -127,8 +127,8 @@ export default function ProfileModal({ seeker, onClose }: { seeker: SeekerProfil
               isViewingResume ? (
                 <div className="border border-gray-200 rounded-lg overflow-hidden h-[600px] bg-gray-50">
                   <iframe 
-                    src={`/dummy-resume.pdf`} 
-                    className="w-full h-full"
+                    src={`/dummy-resume.pdf#toolbar=0`} 
+                    className="w-full h-full pointer-events-auto"
                     title={`${seeker.name}'s Resume`}
                   />
                 </div>

@@ -196,8 +196,8 @@ function SeekerProfileModal({ seeker, onClose }: { seeker: Seeker; onClose: () =
               isViewingResume ? (
                 <div className="border border-zinc-800 rounded-lg overflow-hidden h-[600px] bg-zinc-950">
                   <iframe 
-                    src={`/dummy-resume.pdf`} 
-                    className="w-full h-full"
+                    src={`/dummy-resume.pdf#toolbar=0`} 
+                    className="w-full h-full pointer-events-auto"
                     title={`${seeker.name}'s Resume`}
                   />
                 </div>
