@@ -97,6 +97,7 @@ function Section({
 export default function ProfilePage() {
   const { profile, updateProfile, isProfileComplete } = useDatabase();
   const [saved, setSaved] = useState(false);
+  const [isViewingResume, setIsViewingResume] = useState(false);
   const [skillInput, setSkillInput] = useState("");
   const skillInputRef = useRef<HTMLInputElement>(null);
 
@@ -536,39 +537,49 @@ export default function ProfilePage() {
       <Section title="Resume (PDF)" icon={FileUp} className="relative z-[10]">
         <div>
           {profile.resumeBase64 ? (
-            <div className="flex items-center gap-4 bg-white/[0.03] border border-white/10 rounded-xl p-5">
-              <div className="w-12 h-12 rounded-xl bg-indigo-500/15 flex items-center justify-center shrink-0">
-                <FileText className="w-6 h-6 text-indigo-400" />
+            <div className="space-y-4">
+              <div className="flex items-center gap-4 bg-white/[0.03] border border-white/10 rounded-xl p-5">
+                <div className="w-12 h-12 rounded-xl bg-indigo-500/15 flex items-center justify-center shrink-0">
+                  <FileText className="w-6 h-6 text-indigo-400" />
+                </div>
+                <div className="flex-1 min-w-0">
+                  <p className="text-sm font-semibold text-white truncate">
+                    {profile.resumeFileName}
+                  </p>
+                  <p className="text-xs text-slate-500 mt-0.5">
+                    PDF • {Math.round(profile.resumeBase64.length * 0.75 / 1024)} KB
+                  </p>
+                </div>
+                <div className="flex items-center gap-2">
+                  <button
+                    onClick={() => setIsViewingResume(!isViewingResume)}
+                    className="p-2 rounded-lg bg-indigo-500/15 text-indigo-400 hover:bg-indigo-500/25 transition-all"
+                    title={isViewingResume ? "Close Viewer" : "View Resume"}
+                  >
+                    {isViewingResume ? <X className="w-4 h-4" /> : <span className="text-lg">👁</span>}
+                  </button>
+                  <button
+                    onClick={() => {
+                      updateProfile({ resumeFileName: "", resumeBase64: "", resumeUrl: "" });
+                      setIsViewingResume(false);
+                    }}
+                    className="p-2 rounded-lg bg-red-500/10 text-red-400 hover:bg-red-500/20 transition-all"
+                    title="Remove"
+                  >
+                    <Trash2 className="w-4 h-4" />
+                  </button>
+                </div>
               </div>
-              <div className="flex-1 min-w-0">
-                <p className="text-sm font-semibold text-white truncate">
-                  {profile.resumeFileName}
-                </p>
-                <p className="text-xs text-slate-500 mt-0.5">
-                  PDF • {Math.round(profile.resumeBase64.length * 0.75 / 1024)} KB
-                </p>
-              </div>
-              <div className="flex items-center gap-2">
-                <button
-                  onClick={() => {
-                    const link = document.createElement("a");
-                    link.href = profile.resumeBase64;
-                    link.download = profile.resumeFileName;
-                    link.click();
-                  }}
-                  className="p-2 rounded-lg bg-indigo-500/15 text-indigo-400 hover:bg-indigo-500/25 transition-all"
-                  title="Download"
-                >
-                  <Download className="w-4 h-4" />
-                </button>
-                <button
-                  onClick={() => updateProfile({ resumeFileName: "", resumeBase64: "", resumeUrl: "" })}
-                  className="p-2 rounded-lg bg-red-500/10 text-red-400 hover:bg-red-500/20 transition-all"
-                  title="Remove"
-                >
-                  <Trash2 className="w-4 h-4" />
-                </button>
-              </div>
+              
+              {isViewingResume && (
+                <div className="w-full h-[600px] border border-white/10 rounded-xl overflow-hidden bg-white/5">
+                  <iframe 
+                    src={`${profile.resumeBase64}#toolbar=0`}
+                    className="w-full h-full pointer-events-auto"
+                    title="Resume Preview"
+                  />
+                </div>
+              )}
             </div>
           ) : (
             <>
